@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Orbit Mind</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      background: linear-gradient(135deg, #7b2ff7, #f107a3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+      text-align: center;
+      color: white;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 25px;
+      padding: 25px;
+      color: #333;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+      display: none;
+    }
+
+    .active {
+      display: block;
+    }
+
+    .question-count {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 10px;
+    }
+
+    .question {
+      font-size: 18px;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .option {
+      display: block;
+      margin: 12px 0;
+      padding: 12px;
+      border-radius: 30px;
+      border: 2px solid #ddd;
+      background: white;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+
+    .option:hover {
+      background: #7b2ff7;
+      color: white;
+      border-color: #7b2ff7;
+    }
+
+    .primary-btn {
+      margin-top: 20px;
+      background: white;
+      color: #7b2ff7;
+      padding: 14px 30px;
+      border: none;
+      border-radius: 40px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .primary-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .result-text {
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- START SCREEN -->
+    <div id="startScreen" class="active">
+      <h1>ORBIT MIND</h1>
+      <button class="primary-btn" onclick="startQuiz()">START PLAYING</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quizScreen" class="card">
+      <div class="question-count" id="questionCount"></div>
+      <div class="question" id="questionText"></div>
+      <div id="optionsContainer"></div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="resultScreen" class="card">
+      <div class="result-text" id="resultText"></div>
+      <button class="primary-btn" onclick="restartQuiz()">PLAY AGAIN</button>
+    </div>
+
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "What was the first product launched by Apple?",
+        options: ["iPhone", "iPad", "Apple I", "iPod"],
+        answer: "Apple I"
+      },
+      {
+        question: "Which planet is known as the Red Planet?",
+        options: ["Earth", "Mars", "Jupiter", "Saturn"],
+        answer: "Mars"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function startQuiz() {
+      document.getElementById("startScreen").style.display = "none";
+      document.getElementById("quizScreen").classList.add("active");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const questionData = questions[currentQuestion];
+
+      document.getElementById("questionCount").innerText =
+        `Question ${currentQuestion + 1}/${questions.length}`;
+
+      document.getElementById("questionText").innerText =
+        questionData.question;
+
+      const optionsContainer = document.getElementById("optionsContainer");
+      optionsContainer.innerHTML = "";
+
+      questionData.options.forEach(option => {
+        const button = document.createElement("button");
+        button.innerText = option;
+        button.classList.add("option");
+        button.onclick = () => selectAnswer(option);
+        optionsContainer.appendChild(button);
+      });
+    }
+
+    function selectAnswer(selected) {
+      if (selected === questions[currentQuestion].answer) {
+        score++;
+      }
+
+      currentQuestion++;
+
+      if (currentQuestion < questions.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById("quizScreen").classList.remove("active");
+      document.getElementById("resultScreen").classList.add("active");
+
+      document.getElementById("resultText").innerText =
+        `You scored ${score} out of ${questions.length}!`;
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+
+      document.getElementById("resultScreen").classList.remove("active");
+      document.getElementById("startScreen").style.display = "block";
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbit Mind - Fun Quiz Game</title>
+    <meta name="description"
+        content="Orbit Mind - Challenge yourself with fun quiz questions across easy, medium, and hard difficulty levels!">
+    <link rel="canonical" href="https://orbitmind-blush.vercel.app/game.html">
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://orbitmind-blush.vercel.app/game.html">
+    <meta property="og:title" content="Orbit Mind - Fun Quiz Game">
+    <meta property="og:description"
+        content="Challenge yourself with fun quiz questions across easy, medium, and hard difficulty levels!">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://orbitmind-blush.vercel.app/game.html">
+    <meta name="twitter:title" content="Orbit Mind - Fun Quiz Game">
+    <meta name="twitter:description"
+        content="Challenge yourself with fun quiz questions across easy, medium, and hard difficulty levels!">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #0d0d0d;
+            --card-bg: #1a1a1a;
+            --card-bg-light: #222222;
+            --primary-yellow: #FFD700;
+            --primary-black: #000000;
+            --text-white: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.5);
+            --accent-red: #ff4757;
+            --accent-green: #2ed573;
+            --accent-blue: #0984e3;
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --radius-card: 24px;
+            --radius-btn: 14px;
+            --glow-yellow: 0 0 30px rgba(255, 215, 0, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* ─── Animated Background ─── */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--primary-yellow);
+            opacity: 0.08;
+            animation: floatParticle linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.08;
+            }
+
+            90% {
+                opacity: 0.08;
+            }
+
+            100% {
+                transform: translateY(-10vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* ─── App Container ─── */
+        .app-container {
+            width: 100%;
+            max-width: 520px;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ─── Screens ─── */
+        .screen {
+            animation: screenIn 0.5s ease-out;
+        }
+
+        @keyframes screenIn {
+            from {
+                opacity: 0;
+                transform: translateY(25px) scale(0.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ─── Card Base ─── */
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-card);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--glow-yellow);
+        }
+
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary-yellow), transparent);
+        }
+
+        /* ─── Typography ─── */
+        .game-title {
+            font-size: 3.8rem;
+            font-weight: 900;
+            line-height: 1;
+            text-transform: uppercase;
+            margin: 15px 0;
+        }
+
+        .game-title .t-yellow {
+            color: var(--primary-yellow);
+            text-shadow: 0 0 40px rgba(255, 215, 0, 0.3);
+        }
+
+        .game-title .t-white {
+            color: var(--text-white);
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--primary-yellow);
+            margin-bottom: 2rem;
+            background: rgba(255, 215, 0, 0.1);
+            display: inline-block;
+            padding: 6px 20px;
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            border-radius: 50px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            font-size: 1.6rem;
+            color: var(--text-white);
+        }
+
+        h2 span {
+            color: var(--primary-yellow);
+        }
+
+        /* ─── Buttons ─── */
+        .btn {
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 1.05rem;
+            transition: all 0.3s;
+            width: 100%;
+            padding: 16px;
+            border-radius: var(--radius-btn);
+            background: var(--card-bg-light);
+            color: var(--text-white);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .primary {
+            background: var(--primary-yellow);
+            color: var(--primary-black);
+            border-color: var(--primary-yellow);
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.2);
+        }
+
+        .primary:hover {
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.35);
+            background: #ffe033;
+        }
+
+        .secondary {
+            background: transparent;
+            border-color: rgba(255, 255, 255, 0.15);
+            color: var(--text-white);
+        }
+
+        .secondary:hover {
+            border-color: var(--primary-yellow);
+            color: var(--primary-yellow);
+        }
+
+        .text-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            box-shadow: none;
+            padding: 10px;
+        }
+
+        .text-btn:hover {
+            color: var(--primary-yellow);
+        }
+
+        .big-btn {
+            font-size: 1.2rem;
+            padding: 18px;
+        }
+
+        .pulse-anim {
+            animation: pulseBtn 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseBtn {
+
+            0%,
+            100% {
+                box-shadow: 0 0 25px rgba(255, 215, 0, 0.2);
+            }
+
+            50% {
+                box-shadow: 0 0 50px rgba(255, 215, 0, 0.4);
+            }
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* ─── Logo / Brain ─── */
+        .logo-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .logo-brain {
+            width: 90px;
+            filter: drop-shadow(0 0 25px rgba(255, 215, 0, 0.5));
+            animation: heroFloat 3.5s ease-in-out infinite;
+        }
+
+        @keyframes heroFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-12px) rotate(3deg);
+            }
+        }
+
+        /* ─── Level Selection ─── */
+        .level-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .level-btn {
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: var(--card-bg-light);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-btn);
+            padding: 18px 20px;
+            transition: all 0.3s;
+        }
+
+        .level-btn.easy {
+            border-left: 4px solid var(--accent-green);
+        }
+
+        .level-btn.medium {
+            border-left: 4px solid var(--primary-yellow);
+        }
+
+        .level-btn.hard {
+            border-left: 4px solid var(--accent-red);
+        }
+
+        .level-btn:hover {
+            transform: translateX(6px);
+            border-color: rgba(255, 215, 0, 0.3);
+            background: rgba(255, 215, 0, 0.06);
+        }
+
+        .level-btn.easy:hover {
+            box-shadow: 0 0 25px rgba(46, 213, 115, 0.12);
+        }
+
+        .level-btn.medium:hover {
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.12);
+        }
+
+        .level-btn.hard:hover {
+            box-shadow: 0 0 25px rgba(255, 71, 87, 0.12);
+        }
+
+        .lvl-icon {
+            font-size: 1.4rem;
+        }
+
+        /* ─── How to Play ─── */
+        .rules-list {
+            text-align: left;
+            margin-bottom: 30px;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .rules-list li {
+            margin-bottom: 14px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.75);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--card-bg-light);
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .rules-list li::before {
+            content: attr(data-icon);
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        /* ─── Quiz Header ─── */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 12px 16px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 50px;
+            background: var(--card-bg);
+        }
+
+        .progress-badge,
+        .score-badge {
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .score-badge {
+            color: var(--primary-yellow);
+        }
+
+        /* ─── Timer ─── */
+        .timer-circle {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--card-bg-light);
+            border-radius: 50%;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.08);
+            stroke-width: 4;
+        }
+
+        .circle {
+            fill: none;
+            stroke: var(--primary-yellow);
+            stroke-width: 4;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s linear, stroke 0.3s;
+        }
+
+        #timer-display {
+            position: absolute;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--primary-yellow);
+            z-index: 2;
+        }
+
+        /* ─── Question Card ─── */
+        .question-card {
+            background: linear-gradient(145deg, #1c1c1c 0%, #111111 100%);
+            color: var(--text-white);
+            border-radius: var(--radius-card);
+            padding: 45px 24px 30px;
+            text-align: center;
+            margin-bottom: 25px;
+            border: 2px solid rgba(255, 215, 0, 0.15);
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .question-icon-wrapper {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-yellow);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary-black);
+            z-index: 10;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .category-label {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            color: var(--primary-yellow);
+            font-weight: 700;
+            display: block;
+            margin-top: 8px;
+            margin-bottom: 12px;
+            opacity: 0.85;
+        }
+
+        #question-text {
+            font-size: 1.25rem;
+            line-height: 1.5;
+            font-weight: 700;
+            border: none;
+            display: block;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* ─── Options ─── */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: var(--card-bg-light);
+            border: 2px solid var(--border-subtle);
+            padding: 18px 20px;
+            border-radius: var(--radius-btn);
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-white);
+            transition: all 0.3s;
+            cursor: pointer;
+            font-family: inherit;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255, 215, 0, 0.08);
+            border-color: var(--primary-yellow);
+            color: var(--primary-yellow);
+            transform: translateX(6px);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateX(3px);
+        }
+
+        .option-btn.correct {
+            background: rgba(46, 213, 115, 0.18) !important;
+            color: var(--accent-green) !important;
+            border-color: var(--accent-green) !important;
+            box-shadow: 0 0 25px rgba(46, 213, 115, 0.25);
+        }
+
+        .option-btn.wrong {
+            background: rgba(255, 71, 87, 0.18) !important;
+            color: var(--accent-red) !important;
+            border-color: var(--accent-red) !important;
+            box-shadow: 0 0 25px rgba(255, 71, 87, 0.25);
+        }
+
+        .option-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ─── Result Screen ─── */
+        .confetti-area {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0);
+            }
+
+            60% {
+                transform: scale(1.3);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .result-title {
+            font-size: 2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            color: var(--text-white);
+        }
+
+        .final-score-box {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.12) 0%, rgba(255, 215, 0, 0.04) 100%);
+            padding: 30px;
+            border: 2px solid rgba(255, 215, 0, 0.25);
+            border-radius: var(--radius-card);
+            margin: 20px 0;
+        }
+
+        .big-score {
+            font-size: 5rem;
+            font-weight: 900;
+            display: block;
+            line-height: 1;
+            color: var(--primary-yellow);
+            text-shadow: 0 0 40px rgba(255, 215, 0, 0.35);
+        }
+
+        .score-label,
+        .total-points {
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .feedback-msg {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 30px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            font-size: 0.95rem;
+            font-weight: 700;
+            border: 1px solid var(--border-subtle);
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: var(--card-bg-light);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .stat-icon {
+            margin-right: 4px;
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 480px) {
+            .app-container {
+                padding: 12px;
+            }
+
+            .section-card {
+                padding: 30px 20px;
+            }
+
+            .game-title {
+                font-size: 3rem;
+            }
+
+            .question-card {
+                padding: 40px 18px 25px;
+            }
+
+            #question-text {
+                font-size: 1.1rem;
+            }
+
+            .big-score {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background Particles -->
+    <div class="bg-particles" id="particles"></div>
+
+    <div class="app-container">
+        <!-- Home Screen -->
+        <div id="home-screen" class="screen section-card">
+            <div class="logo-area">
+                <svg class="logo-brain" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 85C50 85 20 80 20 50C20 25 35 15 50 15C65 15 80 25 80 50C80 80 50 85 50 85Z"
+                        fill="#FFD700" stroke="#FFD700" stroke-width="3" />
+                    <path d="M35 30C35 30 40 20 50 20C60 20 65 30 65 30" stroke="#0d0d0d" stroke-width="4"
+                        stroke-linecap="round" />
+                    <path d="M30 50C30 50 40 45 50 45C60 45 70 50 70 50" stroke="#0d0d0d" stroke-width="4"
+                        stroke-linecap="round" />
+                    <path d="M35 70C35 70 40 65 50 65C60 65 65 70 65 70" stroke="#0d0d0d" stroke-width="4"
+                        stroke-linecap="round" />
+                </svg>
+                <h1 class="game-title"><span class="t-yellow">Orbit</span><br><span class="t-white">Mind</span></h1>
+            </div>
+            <p class="subtitle">🧠 Challenge Yourself</p>
+
+            <div class="action-buttons">
+                <button id="start-btn" class="btn primary big-btn pulse-anim">🚀 Start Playing</button>
+                <button id="how-to-play-btn" class="btn secondary">How to Play</button>
+            </div>
+        </div>
+
+        <!-- Level Selection Screen -->
+        <div id="level-screen" class="screen section-card hidden">
+            <h2>Select <span>Difficulty</span></h2>
+            <div class="level-grid">
+                <button class="btn level-btn easy" data-level="easy">
+                    <span class="lvl-icon">🟢</span> Easy
+                </button>
+                <button class="btn level-btn medium" data-level="medium">
+                    <span class="lvl-icon">🟡</span> Medium
+                </button>
+                <button class="btn level-btn hard" data-level="hard">
+                    <span class="lvl-icon">🔴</span> Hard
+                </button>
+            </div>
+            <button id="back-home-btn" class="btn text-btn">← Back to Home</button>
+        </div>
+
+        <!-- How to Play Screen -->
+        <div id="how-to-play-screen" class="screen section-card hidden">
+            <h2>How to <span>Play</span></h2>
+            <ul class="rules-list">
+                <li data-icon="🎯">Choose a difficulty level.</li>
+                <li data-icon="🔟">Answer 10 questions per level.</li>
+                <li data-icon="⏱️">You have 15 seconds per question.</li>
+                <li data-icon="⭐">Earn points for every correct answer!</li>
+            </ul>
+            <button id="close-help-btn" class="btn primary">Got it!</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen hidden">
+            <div class="quiz-header">
+                <div class="progress-badge">
+                    <span id="question-count">1/10</span>
+                </div>
+                <div class="timer-circle">
+                    <svg viewBox="0 0 36 36" class="circular-chart">
+                        <path class="circle-bg"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="circle" stroke-dasharray="100, 100"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    </svg>
+                    <span id="timer-display">15</span>
+                </div>
+                <div class="score-badge">
+                    <span id="score-display">0</span> pts
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-icon-wrapper">?</div>
+                <span class="category-label" id="level-indicator">General Knowledge</span>
+                <h2 id="question-text">Question loading...</h2>
+            </div>
+
+            <div class="options-container">
+                <button class="btn option-btn" data-index="0">Option A</button>
+                <button class="btn option-btn" data-index="1">Option B</button>
+                <button class="btn option-btn" data-index="2">Option C</button>
+                <button class="btn option-btn" data-index="3">Option D</button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="screen section-card hidden">
+            <div class="confetti-area">🎉</div>
+            <h1 class="result-title">Quiz Complete!</h1>
+
+            <div class="final-score-box">
+                <span class="score-label">You Scored</span>
+                <span id="final-score" class="big-score">0</span>
+                <span class="total-points">Points</span>
+            </div>
+
+            <p id="feedback-text" class="feedback-msg">Awesome!</p>
+
+            <div class="stats-row">
+                <div class="stat">
+                    <span class="stat-icon">✅</span>
+                    <span id="correct-answers">0</span> Correct
+                </div>
+                <div class="stat">
+                    <span class="stat-icon">❓</span>
+                    <span id="total-questions">10</span> Total
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="retry-btn" class="btn primary">🔄 Play Again</button>
+                <button id="home-btn" class="btn secondary">🏠 Back to Home</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ─── Particle Background ───
+        const particleContainer = document.getElementById('particles');
+        for (let i = 0; i < 25; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = Math.random() * 5 + 2;
+            p.style.width = size + 'px';
+            p.style.height = size + 'px';
+            p.style.left = Math.random() * 100 + '%';
+            p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+            p.style.animationDelay = (Math.random() * 10) + 's';
+            particleContainer.appendChild(p);
+        }
+
+        // ─── Questions Data ───
+        const questionsData = {
+            easy: [
+                { id: 1, level: "easy", question: "What is the capital of India?", options: ["Mumbai", "New Delhi", "Kolkata", "Chennai"], answer: 1 },
+                { id: 2, level: "easy", question: "Which planet is known as the Red Planet?", options: ["Earth", "Mars", "Jupiter", "Venus"], answer: 1 },
+                { id: 3, level: "easy", question: "How many days are there in a week?", options: ["5", "6", "7", "8"], answer: 2 },
+                { id: 4, level: "easy", question: "What is the largest animal in the world?", options: ["Elephant", "Blue Whale", "Giraffe", "Shark"], answer: 1 },
+                { id: 5, level: "easy", question: "Which color starts with 'G'?", options: ["Red", "Green", "Blue", "Yellow"], answer: 1 },
+                { id: 6, level: "easy", question: "What do call a baby dog?", options: ["Kitten", "Puppy", "Cub", "Calf"], answer: 1 },
+                { id: 7, level: "easy", question: "Which organ pumps blood in our body?", options: ["Brain", "Lungs", "Heart", "Stomach"], answer: 2 },
+                { id: 8, level: "easy", question: "What is H2O more commonly known as?", options: ["Salt", "Sugar", "Water", "Air"], answer: 2 },
+                { id: 9, level: "easy", question: "Which festival is known as the Festival of Lights?", options: ["Holi", "Diwali", "Eid", "Christmas"], answer: 1 },
+                { id: 10, level: "easy", question: "How many legs does a spider have?", options: ["4", "6", "8", "10"], answer: 2 },
+                { id: 11, level: "easy", question: "What is the color of a banana?", options: ["Red", "Blue", "Yellow", "Purple"], answer: 2 },
+                { id: 12, level: "easy", question: "Which is the national bird of India?", options: ["Peacock", "Parrot", "Pigeon", "Crow"], answer: 0 },
+                { id: 13, level: "easy", question: "What comes after Monday?", options: ["Sunday", "Tuesday", "Wednesday", "Thursday"], answer: 1 },
+                { id: 14, level: "easy", question: "Which shape has 3 sides?", options: ["Square", "Circle", "Triangle", "Rectangle"], answer: 2 },
+                { id: 15, level: "easy", question: "Who is known as the Father of the Nation in India?", options: ["Nehru", "Gandhi", "Modi", "Ambedkar"], answer: 1 },
+                { id: 16, level: "easy", question: "What do bees make?", options: ["Milk", "Honey", "Jam", "Butter"], answer: 1 },
+                { id: 17, level: "easy", question: "Which month comes after December?", options: ["January", "November", "February", "March"], answer: 0 },
+                { id: 18, level: "easy", question: "What do you use to brush your teeth?", options: ["Comb", "Brush", "Toothbrush", "Spoon"], answer: 2 },
+                { id: 19, level: "easy", question: "Which animal says 'Meow'?", options: ["Dog", "Cat", "Cow", "Lion"], answer: 1 },
+                { id: 20, level: "easy", question: "What is 5 + 5?", options: ["8", "9", "10", "11"], answer: 2 },
+                { id: 21, level: "easy", question: "Which fruit is red and has seeds on the outside?", options: ["Apple", "Strawberry", "Banana", "Orange"], answer: 1 },
+                { id: 22, level: "easy", question: "What do you wear on your feet?", options: ["Hat", "Gloves", "Shoes", "Scarf"], answer: 2 },
+                { id: 23, level: "easy", question: "Which is the fastest land animal?", options: ["Lion", "Tiger", "Cheetah", "Leopard"], answer: 2 },
+                { id: 24, level: "easy", question: "Opposite of 'Hot' is?", options: ["Cold", "Warm", "Dry", "Wet"], answer: 0 },
+                { id: 25, level: "easy", question: "How many fingers do you have on one hand?", options: ["4", "5", "6", "10"], answer: 1 },
+                { id: 26, level: "easy", question: "Where does a fish live?", options: ["Tree", "Air", "Water", "Soil"], answer: 2 },
+                { id: 27, level: "easy", question: "What color is the sky on a clear day?", options: ["Green", "Blue", "Red", "Yellow"], answer: 1 },
+                { id: 28, level: "easy", question: "Which seasonal fruit is famous in summer?", options: ["Mango", "Apple", "Orange", "Grapes"], answer: 0 },
+                { id: 29, level: "easy", question: "Who delivers letters?", options: ["Doctor", "Teacher", "Postman", "Driver"], answer: 2 },
+                { id: 30, level: "easy", question: "What is the taste of a lemon?", options: ["Sweet", "Sour", "Salty", "Bitter"], answer: 1 }
+            ],
+            medium: [
+                { id: 31, level: "medium", question: "Which planet is the largest in our solar system?", options: ["Earth", "Mars", "Jupiter", "Saturn"], answer: 2 },
+                { id: 32, level: "medium", question: "How many continents are there on Earth?", options: ["5", "6", "7", "8"], answer: 2 },
+                { id: 33, level: "medium", question: "Which gas do plants absorb from the atmosphere?", options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"], answer: 1 },
+                { id: 34, level: "medium", question: "What is the hardest natural substance on Earth?", options: ["Gold", "Iron", "Diamond", "Platinum"], answer: 2 },
+                { id: 35, level: "medium", question: "Who invented the telephone?", options: ["Edison", "Graham Bell", "Einstein", "Newton"], answer: 1 },
+                { id: 36, level: "medium", question: "How many bones are in the adult human body?", options: ["206", "208", "210", "212"], answer: 0 },
+                { id: 37, level: "medium", question: "Which is the longest river in the world?", options: ["Amazon", "Nile", "Ganga", "Yangtze"], answer: 1 },
+                { id: 38, level: "medium", question: "What represents the number 100 in Roman numerals?", options: ["L", "C", "D", "M"], answer: 1 },
+                { id: 39, level: "medium", question: "Which city is known as the Pink City of India?", options: ["Jaipur", "Udaipur", "Jodhpur", "Delhi"], answer: 0 },
+                { id: 40, level: "medium", question: "How many players are there in a cricket team?", options: ["9", "10", "11", "12"], answer: 2 },
+                { id: 41, level: "medium", question: "Which is the smallest bird in the world?", options: ["Sparrow", "Hummingbird", "Parrot", "Eagle"], answer: 1 },
+                { id: 42, level: "medium", question: "What is the capital of Japan?", options: ["Beijing", "Seoul", "Tokyo", "Bangkok"], answer: 2 },
+                { id: 43, level: "medium", question: "Which organ purifies our blood?", options: ["Heart", "Lungs", "Kidney", "Liver"], answer: 2 },
+                { id: 44, level: "medium", question: "Who wrote the national anthem of India?", options: ["Tagore", "Chatterjee", "Prasad", "Gandhi"], answer: 0 },
+                { id: 45, level: "medium", question: "What is the boiling point of water?", options: ["90°C", "100°C", "110°C", "120°C"], answer: 1 },
+                { id: 46, level: "medium", question: "Which direction does the sun rise from?", options: ["North", "South", "East", "West"], answer: 2 },
+                { id: 47, level: "medium", question: "How many years are there in a century?", options: ["10", "50", "100", "1000"], answer: 2 },
+                { id: 48, level: "medium", question: "Which animal can live without water for a long time?", options: ["Camel", "Elephant", "Horse", "Lion"], answer: 0 },
+                { id: 49, level: "medium", question: "What is the currency of the USA?", options: ["Euro", "Pound", "Dollar", "Yen"], answer: 2 },
+                { id: 50, level: "medium", question: "Which is the largest ocean in the world?", options: ["Atlantic", "Indian", "Pacific", "Arctic"], answer: 2 },
+                { id: 51, level: "medium", question: "Who discovered gravity?", options: ["Einstein", "Newton", "Galileo", "Tesla"], answer: 1 },
+                { id: 52, level: "medium", question: "Which country has the largest population?", options: ["USA", "India", "China", "Russia"], answer: 1 },
+                { id: 53, level: "medium", question: "What is the square root of 64?", options: ["6", "7", "8", "9"], answer: 2 },
+                { id: 54, level: "medium", question: "Which planet has rings around it?", options: ["Mars", "Saturn", "Jupiter", "Venus"], answer: 1 },
+                { id: 55, level: "medium", question: "What is the main ingredient in bread?", options: ["Rice", "Flour", "Sugar", "Milk"], answer: 1 },
+                { id: 56, level: "medium", question: "Which instrument measures temperature?", options: ["Barometer", "Thermometer", "Speedometer", "Compass"], answer: 1 },
+                { id: 57, level: "medium", question: "How many sides does a hexagon have?", options: ["5", "6", "7", "8"], answer: 1 },
+                { id: 58, level: "medium", question: "Which bird lays the largest egg?", options: ["Kiwi", "Ostrich", "Penguin", "Eagle"], answer: 1 },
+                { id: 59, level: "medium", question: "What is the freezing point of water?", options: ["0°C", "10°C", "100°C", "-10°C"], answer: 0 },
+                { id: 60, level: "medium", question: "Which famous monument is in Agra?", options: ["Qutub Minar", "Red Fort", "Taj Mahal", "India Gate"], answer: 2 }
+            ],
+            hard: [
+                { id: 61, level: "hard", question: "Which chemical element has the symbol 'Au'?", options: ["Silver", "Gold", "Copper", "Iron"], answer: 1 },
+                { id: 62, level: "hard", question: "Who painted the Mona Lisa?", options: ["Van Gogh", "Picasso", "Da Vinci", "Michelangelo"], answer: 2 },
+                { id: 63, level: "hard", question: "What is the capital of Australia?", options: ["Sydney", "Melbourne", "Canberra", "Perth"], answer: 2 },
+                { id: 64, level: "hard", question: "Which is the smallest country in the world?", options: ["Monaco", "Vatican City", "Maldives", "Malta"], answer: 1 },
+                { id: 65, level: "hard", question: "Who developed the theory of relativity?", options: ["Newton", "Einstein", "Hawking", "Tesla"], answer: 1 },
+                { id: 66, level: "hard", question: "How many hearts does an octopus have?", options: ["1", "2", "3", "4"], answer: 2 },
+                { id: 67, level: "hard", question: "Which planet rotates on its side?", options: ["Mars", "Uranus", "Jupiter", "Neptune"], answer: 1 },
+                { id: 68, level: "hard", question: "What is the fear of spiders called?", options: ["Claustrophobia", "Arachnophobia", "Acrophobia", "Hydrophobia"], answer: 1 },
+                { id: 69, level: "hard", question: "Which gas is most abundant in the Earth's atmosphere?", options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Argon"], answer: 1 },
+                { id: 70, level: "hard", question: "Who was the first person to step on the Moon?", options: ["Aldrin", "Gagarin", "Armstrong", "Collins"], answer: 2 },
+                { id: 71, level: "hard", question: "What is the capital of Canada?", options: ["Toronto", "Vancouver", "Ottawa", "Montreal"], answer: 2 },
+                { id: 72, level: "hard", question: "Which blood type is the universal donor?", options: ["A+", "B-", "O-", "AB+"], answer: 2 },
+                { id: 73, level: "hard", question: "Which country invented paper?", options: ["India", "Egypt", "China", "Greece"], answer: 2 },
+                { id: 74, level: "hard", question: "How many teeth does an adult human typically have?", options: ["30", "32", "34", "36"], answer: 1 },
+                { id: 75, level: "hard", question: "What is the speed of light approx?", options: ["300,000 km/s", "150,000 km/s", "1,000 km/s", "Sound speed"], answer: 0 },
+                { id: 76, level: "hard", question: "Which is the longest bone in the human body?", options: ["Femur", "Tibia", "Humerus", "Rib"], answer: 0 },
+                { id: 77, level: "hard", question: "Who wrote 'Romeo and Juliet'?", options: ["Dickens", "Shakespeare", "Hemingway", "Austen"], answer: 1 },
+                { id: 78, level: "hard", question: "Which country has the most islands?", options: ["Indonesia", "Philippines", "Sweden", "Canada"], answer: 2 },
+                { id: 79, level: "hard", question: "What represents the number 1000 in Roman numerals?", options: ["C", "D", "M", "K"], answer: 2 },
+                { id: 80, level: "hard", question: "Which element is diamond made of?", options: ["Carbon", "Silicon", "Gold", "Iron"], answer: 0 },
+                { id: 81, level: "hard", question: "What is the capital of Brazil?", options: ["Rio", "Sao Paulo", "Brasilia", "Lima"], answer: 2 },
+                { id: 82, level: "hard", question: "Who invented the light bulb?", options: ["Tesla", "Edison", "Bell", "Franklin"], answer: 1 },
+                { id: 83, level: "hard", question: "Which is the largest desert in the world?", options: ["Sahara", "Gobi", "Antarctica", "Arabian"], answer: 2 },
+                { id: 84, level: "hard", question: "How many chambers does the human heart have?", options: ["2", "3", "4", "5"], answer: 2 },
+                { id: 85, level: "hard", question: "Which language has the most native speakers?", options: ["English", "Spanish", "Mandarin", "Hindi"], answer: 2 },
+                { id: 86, level: "hard", question: "What is the study of stars and planets called?", options: ["Biology", "Geology", "Astronomy", "Astrology"], answer: 2 },
+                { id: 87, level: "hard", question: "Which continent is known as the 'Dark Continent'?", options: ["Asia", "Africa", "South America", "Australia"], answer: 1 },
+                { id: 88, level: "hard", question: "What is the rarest blood type?", options: ["O-", "AB-", "B-", "A-"], answer: 1 },
+                { id: 89, level: "hard", question: "Who painted 'The Starry Night'?", options: ["Picasso", "Monet", "Van Gogh", "Dali"], answer: 2 },
+                { id: 90, level: "hard", question: "Which bird can fly backwards?", options: ["Eagle", "Parrot", "Hummingbird", "Owl"], answer: 2 }
+            ]
+        };
+
+        // ─── Game State ───
+        let currentLevel = 'easy';
+        let currentQuestion = null;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timer;
+        let timeLeft = 15;
+        let correctAnswers = 0;
+        const TIME_PER_QUESTION = 15;
+        const QUESTIONS_PER_ROUND = 10;
+
+        let usedQuestionIds = { easy: [], medium: [], hard: [] };
+
+        // ─── DOM Elements ───
+        const homeScreen = document.getElementById('home-screen');
+        const levelScreen = document.getElementById('level-screen');
+        const howToPlayScreen = document.getElementById('how-to-play-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const startBtn = document.getElementById('start-btn');
+        const howToPlayBtn = document.getElementById('how-to-play-btn');
+        const closeHelpBtn = document.getElementById('close-help-btn');
+        const levelBtns = document.querySelectorAll('.level-btn');
+        const backHomeBtn = document.getElementById('back-home-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        const homeBtn = document.getElementById('home-btn');
+
+        const questionText = document.getElementById('question-text');
+        const optionBtns = document.querySelectorAll('.option-btn');
+        const levelIndicator = document.getElementById('level-indicator');
+        const timerDisplay = document.getElementById('timer-display');
+        const scoreDisplay = document.getElementById('score-display');
+        const questionCountDisplay = document.getElementById('question-count');
+
+        const finalScore = document.getElementById('final-score');
+        const totalQuestionsDisplay = document.getElementById('total-questions');
+        const correctAnswersDisplay = document.getElementById('correct-answers');
+        const feedbackText = document.getElementById('feedback-text');
+
+        // Timer SVG Circle
+        const circle = document.querySelector('.circle');
+        const circumference = circle.getTotalLength();
+        circle.style.strokeDasharray = `${circumference} ${circumference}`;
+        circle.style.strokeDashoffset = 0;
+
+        function setProgress(percent) {
+            const offset = circumference - (percent / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        const playSound = (type) => { /* Future audio */ };
+
+        // ─── Event Listeners ───
+        startBtn.addEventListener('click', () => showScreen(levelScreen));
+        howToPlayBtn.addEventListener('click', () => showScreen(howToPlayScreen));
+        closeHelpBtn.addEventListener('click', () => showScreen(homeScreen));
+        backHomeBtn.addEventListener('click', () => showScreen(homeScreen));
+
+        levelBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const level = btn.getAttribute('data-level');
+                startQuiz(level);
+            });
+        });
+
+        optionBtns.forEach((btn, index) => {
+            btn.addEventListener('click', () => checkAnswer(index, btn));
+        });
+
+        retryBtn.addEventListener('click', () => startQuiz(currentLevel));
+        homeBtn.addEventListener('click', () => showScreen(homeScreen));
+
+        // ─── Navigation ───
+        function showScreen(screen) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            screen.classList.remove('hidden');
+        }
+
+        // ─── Game Logic ───
+        function startQuiz(level) {
+            currentLevel = level;
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswers = 0;
+            levelIndicator.textContent = level.charAt(0).toUpperCase() + level.slice(1);
+            showScreen(quizScreen);
+            loadQuestion();
+        }
+
+        function getRandomQuestion(level) {
+            const allLevelQuestions = questionsData[level];
+            const availableQuestions = allLevelQuestions.filter(q => !usedQuestionIds[level].includes(q.id));
+
+            if (availableQuestions.length === 0) {
+                usedQuestionIds[level] = [];
+                return getRandomQuestion(level);
+            }
+
+            const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+            const question = availableQuestions[randomIndex];
+            usedQuestionIds[level].push(question.id);
+            return question;
+        }
+
+        function loadQuestion() {
+            resetState();
+            if (currentQuestionIndex >= QUESTIONS_PER_ROUND) {
+                showResults();
+                return;
+            }
+
+            currentQuestion = getRandomQuestion(currentLevel);
+            questionText.textContent = currentQuestion.question;
+            questionCountDisplay.textContent = `${currentQuestionIndex + 1}/${QUESTIONS_PER_ROUND}`;
+            scoreDisplay.textContent = score;
+
+            optionBtns.forEach((btn, index) => {
+                btn.textContent = currentQuestion.options[index];
+                btn.disabled = false;
+                btn.classList.remove('correct', 'wrong', 'disabled');
+            });
+
+            startTimer();
+        }
+
+        function resetState() {
+            clearInterval(timer);
+            timeLeft = TIME_PER_QUESTION;
+            timerDisplay.textContent = timeLeft;
+            setProgress(100);
+            document.querySelector('.circle').style.stroke = "var(--primary-yellow)";
+        }
+
+        function startTimer() {
+            timerDisplay.textContent = timeLeft;
+            timer = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = timeLeft;
+                const percent = (timeLeft / TIME_PER_QUESTION) * 100;
+                setProgress(percent);
+
+                if (timeLeft <= 5) {
+                    document.querySelector('.circle').style.stroke = "#ff4757";
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function handleTimeOut() {
+            optionBtns.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('disabled');
+            });
+            optionBtns[currentQuestion.answer].classList.add('correct');
+            setTimeout(nextQuestion, 2000);
+        }
+
+        function checkAnswer(selectedIndex, selectedBtn) {
+            clearInterval(timer);
+            optionBtns.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('disabled');
+            });
+
+            if (selectedIndex === currentQuestion.answer) {
+                score += 10;
+                correctAnswers++;
+                selectedBtn.classList.add('correct');
+                playSound('correct');
+            } else {
+                selectedBtn.classList.add('wrong');
+                optionBtns[currentQuestion.answer].classList.add('correct');
+                playSound('wrong');
+            }
+
+            scoreDisplay.textContent = score;
+            setTimeout(nextQuestion, 1500);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function showResults() {
+            showScreen(resultScreen);
+            totalQuestionsDisplay.textContent = QUESTIONS_PER_ROUND;
+            correctAnswersDisplay.textContent = correctAnswers;
+
+            let tempScore = 0;
+            const scoreInterval = setInterval(() => {
+                if (tempScore < score) {
+                    tempScore++;
+                    finalScore.textContent = tempScore;
+                } else {
+                    finalScore.textContent = score;
+                    clearInterval(scoreInterval);
+                }
+            }, 20);
+
+            const percentage = (correctAnswers / QUESTIONS_PER_ROUND) * 100;
+            if (percentage === 100) {
+                feedbackText.textContent = "Perfect! You're a Legend! 🏆";
+                feedbackText.style.color = "#2ed573";
+            } else if (percentage >= 60) {
+                feedbackText.textContent = "Great Job! Keep it up! 👍";
+                feedbackText.style.color = "#0984e3";
+            } else {
+                feedbackText.textContent = "Practice makes perfect! 💪";
+                feedbackText.style.color = "#ff4757";
+            }
+        }
+    </script>
+
+</body>
+
+</html>
